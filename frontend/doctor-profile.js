@@ -16,7 +16,7 @@ const slotsContainer = document.getElementById("timeSlots");
 async function loadDoctor() {
 
     const response = await fetch(
-        `http://127.0.0.1:8000/api/doctors/${doctorId}/`
+        `/api/doctors/${doctorId}/`
     );
 
     const doctor = await response.json();
@@ -52,7 +52,7 @@ async function loadSlots() {
 
     // Get doctor's schedules
     const scheduleResponse = await fetch(
-        "http://127.0.0.1:8000/api/schedules/"
+        "/api/schedules/"
     );
 
     const schedules = await scheduleResponse.json();
@@ -79,7 +79,7 @@ async function loadSlots() {
 
     // Get all appointments
     const appointmentResponse = await fetch(
-        "http://127.0.0.1:8000/api/appointments/",
+        "/api/appointments/",
         {
             headers: {
                 "Authorization": `Token ${localStorage.getItem("token")}`

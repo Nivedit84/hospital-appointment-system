@@ -1,7 +1,7 @@
 const doctorId = localStorage.getItem("doctor_id");
 
 async function getDoctor(){
-    const response = await fetch(`http://127.0.0.1:8000/api/doctors/${doctorId}/`);
+    const response = await fetch(`/api/doctors/${doctorId}/`);
     const data = await response.json();
 
     const doctorName = document.getElementById("doctorName");
@@ -11,7 +11,7 @@ async function getDoctor(){
 async function appointments() {
 
     const response = await fetch(
-        "http://127.0.0.1:8000/api/appointments/"
+        "/api/appointments/"
     );
 
     const appointments = await response.json();
@@ -34,7 +34,7 @@ async function appointments() {
     appointmentCard.innerHTML = "";
 
     for (const appointment of doctorAppointments) {
-        const patientResponse = await fetch(`http://127.0.0.1:8000/api/patients/${appointment.patient}/`);
+        const patientResponse = await fetch(`/api/patients/${appointment.patient}/`);
         const patient = await patientResponse.json();
         const appointmentHTML = `
             <article class="card article-card">
