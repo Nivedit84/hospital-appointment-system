@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
-
+import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -25,7 +25,10 @@ SECRET_KEY = 'django-insecure-5j**!xu*@4m0@)@hnr92r11q$e-ij@ps$kkw5eg%u%tpq)#pv=
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.getenv(
+    "ALLOWED_HOSTS",
+    "localhost,127.0.0.1,backend"
+).split(",")
 
 
 # Application definition
@@ -86,11 +89,11 @@ CORS_ALLOW_ALL_ORIGINS = True
 # Used to establish database connection
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',   # built-in postgresql engine
+        'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'appointment_db',
         'USER': 'postgres',
-        'PASSWORD': 'abc12345',
-        'HOST': 'localhost',
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.getenv('DB_HOST', 'db'),
         'PORT': '5432',
     }
 }

@@ -6,7 +6,7 @@ async function loadConfirmation() {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/api/appointments/${appointmentId}/`,
+            `/api/appointments/${appointmentId}/`,
             {
                 headers: {
                     "Authorization": `Token ${token}`
@@ -21,7 +21,7 @@ async function loadConfirmation() {
         const appointment = await response.json();
 
         const doctorResponse = await fetch(
-            `http://127.0.0.1:8000/api/doctors/${appointment.doctor}/`,
+            `/api/doctors/${appointment.doctor}/`,
             {
                 headers: {
                     "Authorization": `Token ${token}`

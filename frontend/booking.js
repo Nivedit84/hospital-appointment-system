@@ -7,7 +7,7 @@ async function loadAppointmentDetails() {
     const appointmentTime = params.get("time");
 
     const response = await fetch(
-        `http://127.0.0.1:8000/api/doctors/${doctorId}/`
+        `/api/doctors/${doctorId}/`
     );
 
     const doctor = await response.json();
@@ -55,7 +55,7 @@ bookingForm.addEventListener("submit", async function(event) {
     };
 
     const response = await fetch(
-        "http://127.0.0.1:8000/api/appointments/",
+        "/api/appointments/",
         {
             method: "POST",
 

@@ -7,14 +7,14 @@ console.log("Appointment ID:", appointmentId);
 async function loadAppointment() {
 
     const response = await fetch(
-        `http://127.0.0.1:8000/api/appointments/${appointmentId}/`
+        `/api/appointments/${appointmentId}/`
     );
 
     const appointment = await response.json();
 
 
     const patientResponse = await fetch(
-        `http://127.0.0.1:8000/api/patients/${appointment.patient}/`
+        `/api/patients/${appointment.patient}/`
     );
 
     const patient = await patientResponse.json();
@@ -52,7 +52,7 @@ async function loadAppointment() {
 async function updateAppointment(status) {
 
     const response = await fetch(
-        `http://127.0.0.1:8000/api/appointments/${appointmentId}/`,
+        `/api/appointments/${appointmentId}/`,
         {
             method: "PATCH",
 

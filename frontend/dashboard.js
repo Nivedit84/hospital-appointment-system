@@ -5,7 +5,7 @@ async function loadPatient() {
     // Get the logged-in patient's ID
 
     const response = await fetch(
-        `http://127.0.0.1:8000/api/patients/${patientId}/`
+        `/api/patients/${patientId}/`
     );
     // Request that patient's data from Django
 
@@ -22,7 +22,7 @@ async function loadPatient() {
 
 async function appointments() {
     const patientId = localStorage.getItem("patient_id");
-    const response = await fetch("http://127.0.0.1:8000/api/appointments/");
+    const response = await fetch("/api/appointments/");
     const appointments = await response.json();
     console.log(appointments);
     console.log(Array.isArray(appointments));
@@ -43,7 +43,7 @@ async function appointments() {
     appointmentCard.innerHTML = "";
 
     for (const appointment of patientAppointments){
-        const doctorResponse = await fetch(`http://127.0.0.1:8000/api/doctors/${appointment.doctor}/`);
+        const doctorResponse = await fetch(`/api/doctors/${appointment.doctor}/`);
         const doctor = await doctorResponse.json();
         const appointmentHTML = `
             <article class="card article-card">

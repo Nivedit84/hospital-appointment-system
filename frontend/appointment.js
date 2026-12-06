@@ -3,7 +3,7 @@ async function loadAppointments() {
     const patientId = localStorage.getItem("patient_id");
 
     const response = await fetch(
-        "http://127.0.0.1:8000/api/appointments/"
+        "/api/appointments/"
     );
 
     const appointments = await response.json();
@@ -28,7 +28,7 @@ async function loadAppointments() {
     for (const appointment of patientAppointments) {
 
         const doctorResponse = await fetch(
-            `http://127.0.0.1:8000/api/doctors/${appointment.doctor}/`
+            `/api/doctors/${appointment.doctor}/`
         );
 
         const doctor = await doctorResponse.json();
@@ -90,7 +90,7 @@ loadAppointments();
 async function cancelAppointment(appointmentId) {
     console.log(appointmentId);
     const response = await fetch(
-        `http://127.0.0.1:8000/api/appointments/${appointmentId}/`,
+        `/api/appointments/${appointmentId}/`,
         {
             method: "PATCH",
 
@@ -134,7 +134,7 @@ function showRescheduleForm(appointmentId) {
 async function rescheduleAppointment(appointmentId, newDate, newTime) {
 
     const response = await fetch(
-        `http://127.0.0.1:8000/api/appointments/${appointmentId}/`,
+        `/api/appointments/${appointmentId}/`,
         {
             method: "PATCH",
 
