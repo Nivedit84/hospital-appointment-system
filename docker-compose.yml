@@ -1,3 +1,4 @@
+
 services:
   db:
     image: postgres:16
@@ -6,8 +7,6 @@ services:
       POSTGRES_DB: appointment_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: abc12345
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,8 +19,7 @@ services:
     build:
       context: ./django-backend
     container_name: hospital-backend
-    ports:
-      - "8000:8000"
+    command: gunicorn hospital_backend.wsgi:application --bind 0.0.0.0:8000
     depends_on:
       db:
         condition: service_healthy
@@ -37,3 +35,4 @@ services:
 
 volumes:
   postgres_data:
+  
