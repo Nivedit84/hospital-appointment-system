@@ -1,10 +1,25 @@
 async function loadAppointments() {
 
     const patientId = localStorage.getItem("patient_id");
+    const token = localStorage.getItem("token");
 
     const response = await fetch(
-        "/api/appointments/"
+        "/api/appointments/",
+        {
+            headers: {
+                "Authorization": `Token ${token}`
+            }
+        }
     );
+
+    if (!response.ok) {
+        console.error("Failed to load appointments:", response.status);
+
+        document.getElementById("appointmentsList").textContent =
+            "Unable to load appointments. Please log in again.";
+
+        return;
+    }
 
     const appointments = await response.json();
 
@@ -88,13 +103,16 @@ async function loadAppointments() {
 loadAppointments();
 
 async function cancelAppointment(appointmentId) {
-    console.log(appointmentId);
+
+    const token = localStorage.getItem("token");
+
     const response = await fetch(
         `/api/appointments/${appointmentId}/`,
         {
             method: "PATCH",
 
             headers: {
+                "Authorization": `Token ${token}`,
                 "Content-Type": "application/json"
             },
 
@@ -109,7 +127,6 @@ async function cancelAppointment(appointmentId) {
     if (response.ok) {
 
         alert("Appointment cancelled successfully.");
-
         loadAppointments();
 
     } else {
@@ -119,19 +136,9 @@ async function cancelAppointment(appointmentId) {
     }
 }
 
-function showRescheduleForm(appointmentId) {
-
-    const newDate = prompt("Enter new date (YYYY-MM-DD):");
-    const newTime = prompt("Enter new time (HH:MM:SS):");
-
-    if (!newDate || !newTime) {
-        return;
-    }
-
-    rescheduleAppointment(appointmentId, newDate, newTime);
-}
-
 async function rescheduleAppointment(appointmentId, newDate, newTime) {
+
+    const token = localStorage.getItem("token");
 
     const response = await fetch(
         `/api/appointments/${appointmentId}/`,
@@ -139,6 +146,7 @@ async function rescheduleAppointment(appointmentId, newDate, newTime) {
             method: "PATCH",
 
             headers: {
+                "Authorization": `Token ${token}`,
                 "Content-Type": "application/json"
             },
 
@@ -154,13 +162,11 @@ async function rescheduleAppointment(appointmentId, newDate, newTime) {
     if (response.ok) {
 
         alert("Appointment rescheduled successfully.");
-
         loadAppointments();
 
     } else {
 
         console.log(data);
-
         alert("Failed to reschedule appointment.");
     }
 }
