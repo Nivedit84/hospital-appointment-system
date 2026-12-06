@@ -61,6 +61,12 @@ jobs:
 
       - name: Check for missing migrations
         run: python manage.py makemigrations --check --dry-run
+      - name: Verify database connectivity
+        run: |
+          python manage.py shell -c "from django.db import connection; print('Database host:', connection.settings_dict['HOST']); connection.ensure_connection(); print('Database connection successful')"
+
+      - name: Run automated tests
+        run: python -m pytest -v --tb=short
 
       - name: Run automated tests
         run: python -m pytest -v

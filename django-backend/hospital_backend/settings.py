@@ -89,11 +89,11 @@ CORS_ALLOW_ALL_ORIGINS = True
 # Used to establish database connection
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',   # built-in postgresql engine
+        'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'appointment_db',
         'USER': 'postgres',
         'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-        'HOST': 'db',
+        'HOST': os.getenv('DB_HOST', 'db'),
         'PORT': '5432',
     }
 }
