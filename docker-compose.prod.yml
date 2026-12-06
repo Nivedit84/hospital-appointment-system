@@ -1,7 +1,6 @@
 services:
   db:
     image: postgres:16
-    container_name: hospital-db
     environment:
       POSTGRES_DB: appointment_db
       POSTGRES_USER: postgres
@@ -16,8 +15,7 @@ services:
     restart: unless-stopped
 
   backend:
-    image: ${ECR_REGISTRY}/hospital-backend:${IMAGE_TAG}
-    container_name: hospital-backend
+    image: ${BACKEND_IMAGE:-${ECR_REGISTRY}/hospital-backend:${IMAGE_TAG}}
     command: gunicorn hospital_backend.wsgi:application --bind 0.0.0.0:8000
     environment:
       ALLOWED_HOSTS: ${ALLOWED_HOSTS}
@@ -28,10 +26,9 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ${ECR_REGISTRY}/hospital-frontend:${IMAGE_TAG}
-    container_name: hospital-frontend
+    image: ${FRONTEND_IMAGE:-${ECR_REGISTRY}/hospital-frontend:${IMAGE_TAG}}
     ports:
-      - "8080:80"
+      - "${APP_PORT:-8080}:80"
     depends_on:
       - backend
     restart: unless-stopped
