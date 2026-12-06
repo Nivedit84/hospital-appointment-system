@@ -1,0 +1,153 @@
+
+name: Hospital Application CI/CD
+
+on:
+  push:
+    branches:
+      - dev
+      - stage
+      - main
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: hospital-deployment
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  ECR_REGISTRY: ${{ vars.AWS_ACCOUNT_ID }}.dkr.ecr.${{ vars.AWS_REGION }}.amazonaws.com
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  build-and-push:
+    name: Build and Push Images
+    if: github.ref_name == 'dev'
+    runs-on: ubuntu-latest
+
+    outputs:
+      backend: ${{ steps.digest.outputs.backend }}
+      frontend: ${{ steps.digest.outputs.frontend }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build images
+        run: |
+          docker build \
+            -t "$ECR_REGISTRY/hospital-backend:$IMAGE_TAG" \
+            ./django-backend
+
+          docker build \
+            -t "$ECR_REGISTRY/hospital-frontend:$IMAGE_TAG" \
+            ./frontend
+
+      - name: Push images
+        run: |
+          docker push "$ECR_REGISTRY/hospital-backend:$IMAGE_TAG"
+          docker push "$ECR_REGISTRY/hospital-frontend:$IMAGE_TAG"
+
+      - name: Retrieve image digests
+        id: digest
+        run: |
+          BACKEND=$(aws ecr describe-images \
+            --repository-name hospital-backend \
+            --image-ids imageTag="$IMAGE_TAG" \
+            --query 'imageDetails[0].imageDigest' \
+            --output text)
+
+          FRONTEND=$(aws ecr describe-images \
+            --repository-name hospital-frontend \
+            --image-ids imageTag="$IMAGE_TAG" \
+            --query 'imageDetails[0].imageDigest' \
+            --output text)
+
+          echo "backend=$ECR_REGISTRY/hospital-backend@$BACKEND" >> "$GITHUB_OUTPUT"
+          echo "frontend=$ECR_REGISTRY/hospital-frontend@$FRONTEND" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy Application
+    needs: build-and-push
+
+    if: |
+      always() &&
+      !cancelled() &&
+      (
+        (github.ref_name == 'dev' &&
+         needs.build-and-push.result == 'success') ||
+        ((github.ref_name == 'stage' ||
+          github.ref_name == 'main') &&
+         needs.build-and-push.result == 'skipped')
+      )
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy using SSM
+        env:
+          INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          BRANCH: ${{ github.ref_name }}
+          BACKEND_IMAGE: ${{ needs.build-and-push.outputs.backend }}
+          FRONTEND_IMAGE: ${{ needs.build-and-push.outputs.frontend }}
+
+        run: |
+          SCRIPT=$(base64 -w0 scripts/deploy.sh)
+
+          COMMAND="echo '$SCRIPT' | base64 -d | bash -s -- '$BRANCH' '$IMAGE_TAG' '$ECR_REGISTRY' '$AWS_REGION' '$BACKEND_IMAGE' '$FRONTEND_IMAGE'"
+
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --parameters "$(jq -n --arg cmd "$COMMAND" \
+              '{commands: [$cmd]}')" \
+            --query 'Command.CommandId' \
+            --output text)
+
+          echo "SSM Command ID: $COMMAND_ID"
+
+          for attempt in $(seq 1 120); do
+            STATUS=$(aws ssm get-command-invocation \
+              --command-id "$COMMAND_ID" \
+              --instance-id "$INSTANCE_ID" \
+              --query Status \
+              --output text 2>/dev/null || true)
+
+            echo "Deployment status: $STATUS"
+
+            case "$STATUS" in
+              Success|Failed|Cancelled|TimedOut|Cancelling)
+                break
+                ;;
+            esac
+
+            sleep 10
+          done
+
+          aws ssm get-command-invocation \
+            --command-id "$COMMAND_ID" \
+            --instance-id "$INSTANCE_ID" \
+            --output json
+
+          if [ "$STATUS" != "Success" ]; then
+            exit 1
+          fi
