@@ -1,12 +1,21 @@
-from django.shortcuts import render
-from rest_framework.views import APIView
+from rest_framework import status, viewsets
 from rest_framework.authtoken.models import Token
-from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from rest_framework import viewsets
-from rest_framework import status
-from .models import Role, User, Patient, Doctor, Appointment, DoctorSchedule
-from .serializers import RoleSerializer, PatientSerializer, RegisterSerializerPatient, DoctorSerializer, RegisterSerializerDoctor, AppointmentSerializer, DoctorScheduleSerializer, LoginSerializer
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .models import Appointment, Doctor, DoctorSchedule, Patient, Role
+from .serializers import (
+    AppointmentSerializer,
+    DoctorScheduleSerializer,
+    DoctorSerializer,
+    LoginSerializer,
+    PatientSerializer,
+    RegisterSerializerDoctor,
+    RegisterSerializerPatient,
+    RoleSerializer,
+)
+
 # Create your views here.
 # Tells django what to do with a web page
 
@@ -63,7 +72,7 @@ class RegisterPatientAPIView(APIView):
     def post(self, request):
         serializer = RegisterSerializerPatient(data=request.data)
         if serializer.is_valid():
-            patient = serializer.save()   # Invokes create method inside my serializer
+            serializer.save()   # Invokes create method inside my serializer
             return Response({'message': 'Patient registered successfully'}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -71,6 +80,6 @@ class RegisterDoctorAPIView(APIView):
     def post(self, request):
         serializer = RegisterSerializerDoctor(data=request.data)
         if serializer.is_valid():
-            doctor = serializer.save()
+            serializer.save()
             return Response({'message': 'Doctor registered successfully'}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
