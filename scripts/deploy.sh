@@ -74,8 +74,8 @@ compose() {
 compose pull
 compose up -d --wait
 
-compose exec -T backend python manage.py migrate --noinput < /dev/null
-compose exec -T backend python manage.py seed_roles < /dev/null
+compose exec -T backend python manage.py migrate --noinput
+compose exec -T backend python manage.py seed_roles
 
 curl -fsS --retry 5 --retry-delay 3 --retry-all-errors \
     "http://localhost:$APP_PORT/" -o /dev/null
@@ -89,8 +89,5 @@ compose ps
 printf 'BACKEND_IMAGE=%s\nFRONTEND_IMAGE=%s\n' \
     "$BACKEND_IMAGE" "$FRONTEND_IMAGE" \
     > "$RELEASES/$BRANCH-$COMMIT_SHA.env"
-test -s "$RELEASES/$BRANCH-$COMMIT_SHA.env"
 
-echo "Release manifest generated:"
-cat "$RELEASES/$BRANCH-$COMMIT_SHA.env"
 echo "$BRANCH deployment successful"
