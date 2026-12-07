@@ -155,7 +155,11 @@ jobs:
     name: Playwright E2E Tests
     needs: deploy
 
-    if: github.ref_name == 'stage' && needs.deploy.result == 'success'
+    if: |
+      always() &&
+      !cancelled() &&
+      github.ref_name == 'stage' &&
+      needs.deploy.result == 'success'
 
     runs-on: ubuntu-latest
 
