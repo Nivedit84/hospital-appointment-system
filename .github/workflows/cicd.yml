@@ -145,7 +145,19 @@ jobs:
         run: |
           SCRIPT=$(base64 -w0 scripts/deploy.sh)
 
-          COMMAND="echo '$SCRIPT' | base64 -d | bash -s -- '$BRANCH' '$IMAGE_TAG' '$ECR_REGISTRY' '$AWS_REGION' '$BACKEND_IMAGE' '$FRONTEND_IMAGE'"
+          COMMAND="set -e
+          TEMP_SCRIPT=\$(mktemp /tmp/hospital-deploy-XXXXXX.sh)
+          trap 'rm -f \"\$TEMP_SCRIPT\"' EXIT
+
+          echo '$SCRIPT' | base64 -d > \"\$TEMP_SCRIPT\"
+
+          bash \"\$TEMP_SCRIPT\" \
+          '$BRANCH' \
+          '$IMAGE_TAG' \
+          '$ECR_REGISTRY' \
+          '$AWS_REGION' \
+          '$BACKEND_IMAGE' \
+          '$FRONTEND_IMAGE'"
 
           COMMAND_ID=$(aws ssm send-command \
             --instance-ids "$INSTANCE_ID" \
