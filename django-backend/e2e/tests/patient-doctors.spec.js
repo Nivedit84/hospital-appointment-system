@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('patient can view doctors', async ({ page }) => {
-    await page.goto('/frontend/patient-dashboard.html');
+    await page.goto('/patient-dashboard.html');
 
     await page.getByRole('link', { name: 'Find a Doctor' }).first().click();
 

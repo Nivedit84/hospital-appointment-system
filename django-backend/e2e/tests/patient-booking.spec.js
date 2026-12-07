@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 
 test('patient can select a doctor and proceed to booking', async ({ page }) => {
   // 1. Login
-  await page.goto('/frontend/login.html');
+  await page.goto('/login.html');
 
   await page.locator('#email').fill('testinge2e@gmail.com');
   await page.locator('#password').fill('abc12345');
@@ -12,7 +12,7 @@ test('patient can select a doctor and proceed to booking', async ({ page }) => {
   await expect(page).toHaveURL(/patient-dashboard\.html/);
 
   // 2. Open doctors page
-  await page.goto('/frontend/doctors.html');
+  await page.goto('/doctors.html');
 
   const firstDoctor = page.locator('#doctorsList a').first();
   await expect(firstDoctor).toBeVisible();

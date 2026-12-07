@@ -1,6 +1,7 @@
 import pytest
 from rest_framework.test import APIClient
-from hospital.models import Role, User, Doctor, Patient, Appointment
+
+from hospital.models import Appointment, Doctor, Patient, Role, User
 
 
 @pytest.fixture  # Reusable test setup

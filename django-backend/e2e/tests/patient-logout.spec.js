@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('patient can logout', async ({ page }) => {
-  await page.goto('/frontend/login.html');
+  await page.goto('/login.html');
 
   await page.locator('#email').fill('testinge2e@gmail.com');
   await page.locator('#password').fill('abc12345');

@@ -1,6 +1,16 @@
-from django.urls import path, include
-from .views import RoleListCreateAPIView, RegisterPatientAPIView, PatientViewSet, DoctorViewSet, RegisterDoctorAPIView, AppointmentViewSet, DoctorScheduleViewSet,LoginAPIView
-from rest_framework import routers   # Allows us to create GET and POST request
+from django.urls import include, path
+from rest_framework import routers  # Allows us to create GET and POST request
+
+from .views import (
+    AppointmentViewSet,
+    DoctorScheduleViewSet,
+    DoctorViewSet,
+    LoginAPIView,
+    PatientViewSet,
+    RegisterDoctorAPIView,
+    RegisterPatientAPIView,
+    RoleListCreateAPIView,
+)
 
 router = routers.DefaultRouter()  # Create a router object, URL generator for viewsets
 router.register(r'roles', RoleListCreateAPIView)

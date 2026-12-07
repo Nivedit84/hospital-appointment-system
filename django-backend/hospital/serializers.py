@@ -1,7 +1,11 @@
-from django.contrib.auth import authenticate
-from rest_framework import serializers   # from package import modules
-from .models import Role, User, Patient, Doctor, Appointment, DoctorSchedule  # import models from the current directory
 import re
+
+from django.contrib.auth import authenticate
+from rest_framework import serializers  # from package import modules
+
+from .models import Appointment, Doctor, DoctorSchedule, Patient, Role, User  # import models from the current directory
+
+
 class RoleSerializer(serializers.ModelSerializer):  # Inherit from ModelSerializer to create a serializer for the Role model
     class Meta:
         model = Role
