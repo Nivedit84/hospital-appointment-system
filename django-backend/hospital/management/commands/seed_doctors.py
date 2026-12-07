@@ -6,8 +6,7 @@ from decimal import Decimal
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from hospital.models import Role, User, Doctor, DoctorSchedule
-
+from hospital.models import Doctor, DoctorSchedule, Role, User
 
 DOCTORS = [
     {
@@ -148,10 +147,10 @@ class Command(BaseCommand):
 
         try:
             doctor_role = Role.objects.get(code="DOCTOR")
-        except Role.DoesNotExist:
+        except Role.DoesNotExist as err:
             raise CommandError(
                 "DOCTOR role does not exist. Run seed_roles first."
-            )
+            ) from err
 
         doctors_created = 0
         schedules_created = 0
