@@ -12,6 +12,7 @@ on:
 permissions:
   id-token: write
   contents: read
+  actions: read
 
 concurrency:
   group: hospital-deployment
@@ -96,6 +97,37 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      - name: Verify STAGE E2E results
+        if: github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --depth=2 origin "$GITHUB_SHA"
+
+          STAGE_SHA=$(git rev-parse "$GITHUB_SHA^2")
+
+          echo "Verifying STAGE release: $STAGE_SHA"
+
+          RUN_ID=$(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/cicd.yml/runs?branch=stage&head_sha=$STAGE_SHA" \
+            --jq '.workflow_runs[0].id // empty')
+
+          if [ -z "$RUN_ID" ]; then
+            echo "No STAGE workflow found. Blocking PROD deployment."
+            exit 1
+          fi
+
+          RESULT=$(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs" \
+            --jq '.jobs[] | select(.name == "Playwright E2E Tests") | .conclusion')
+
+          if [ "$RESULT" != "success" ]; then
+            echo "STAGE E2E tests have not passed."
+            echo "Blocking PROD deployment."
+            exit 1
+          fi
+
+          echo "STAGE E2E verification successful."
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
