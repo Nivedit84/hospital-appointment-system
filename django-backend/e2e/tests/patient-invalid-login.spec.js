@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('invalid login displays an error', async ({ page }) => {
-  await page.goto('/frontend/login.html');
+  await page.goto('/login.html');
 
   await page.locator('#email').fill('wrong@example.com');
   await page.locator('#password').fill('wrongpassword');

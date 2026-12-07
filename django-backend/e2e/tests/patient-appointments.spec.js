@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 
 test('patient can view appointments page after login', async ({ page }) => {
   // Login
-  await page.goto('/frontend/login.html');
+  await page.goto('/login.html');
 
   await page.locator('#email').fill('testinge2e@gmail.com');
   await page.locator('#password').fill('abc12345');
