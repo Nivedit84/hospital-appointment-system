@@ -1,8 +1,10 @@
-import pytest
-from rest_framework.exceptions import ValidationError
 from datetime import date, time
-from hospital.models import User, Role, Patient, Doctor, Appointment
-from hospital.serializers import RegisterSerializerPatient, AppointmentSerializer
+
+import pytest
+
+from hospital.models import Appointment, Doctor, Patient, Role, User
+from hospital.serializers import AppointmentSerializer, RegisterSerializerPatient
+
 
 @pytest.mark.django_db  # Permission to use django database
 def test_duplicate_email_is_rejected():
@@ -34,7 +36,7 @@ def test_duplicate_email_is_rejected():
 @pytest.mark.django_db
 def test_new_email_is_accepted():
 
-    role = Role.objects.create(
+    Role.objects.create(
         name="Patient",
         code="PATIENT",
         description="Patient role"

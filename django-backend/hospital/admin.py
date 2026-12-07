@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Role, User, Patient, Doctor, Appointment, DoctorSchedule
+
+from .models import Appointment, Doctor, DoctorSchedule, Patient, Role, User
 
 # Register your models here.
 
