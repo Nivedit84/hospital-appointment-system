@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('patient dashboard loads correctly', async ({ page }) => {
-    await page.goto('/frontend/patient-dashboard.html');
+    await page.goto('/patient-dashboard.html');
 
     await expect(
         page.getByRole('heading', { name: 'Healthcare Hospital' })
